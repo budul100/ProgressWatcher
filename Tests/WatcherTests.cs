@@ -116,24 +116,6 @@ namespace ProgressWatcherTest
         }
 
         [Fact]
-        public async Task ParallelNextStep_AggregatesCorrectly()
-        {
-            var watcher = new Watcher();
-            var totalSteps = 5_000;
-            using var basePackage = watcher.GetPackage(totalSteps, "parallel-nextstep");
-
-            // Advance steps in parallel using the public API
-            Parallel.For(0, totalSteps, i =>
-            {
-                basePackage.NextStep();
-            });
-
-            await Task.Delay(200);
-
-            Assert.InRange(watcher.ProgressAll, 0.9999, 1.0);
-        }
-
-        [Fact]
         public async Task ParallelNextStepLocal_AggregatesCorrectly()
         {
             var totalSteps = 10_000;
@@ -152,6 +134,24 @@ namespace ProgressWatcherTest
             await Task.Delay(200);
 
             // Expect full completion
+            Assert.InRange(watcher.ProgressAll, 0.9999, 1.0);
+        }
+
+        [Fact]
+        public async Task ParallelNextStep_AggregatesCorrectly()
+        {
+            var watcher = new Watcher();
+            var totalSteps = 5_000;
+            using var basePackage = watcher.GetPackage(totalSteps, "parallel-nextstep");
+
+            // Advance steps in parallel using the public API
+            Parallel.For(0, totalSteps, i =>
+            {
+                basePackage.NextStep();
+            });
+
+            await Task.Delay(200);
+
             Assert.InRange(watcher.ProgressAll, 0.9999, 1.0);
         }
 
