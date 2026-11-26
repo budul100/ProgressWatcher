@@ -42,6 +42,8 @@ namespace ProgressWatcherTest
         [Fact]
         public async Task LifecycleEvents_AreRaised()
         {
+            var cancellationToken = TestContext.Current.CancellationToken;
+
             var watcher = new Watcher();
 
             var progressStartedTcs = new TaskCompletionSource<bool>();
@@ -57,22 +59,22 @@ namespace ProgressWatcherTest
             // Start base package -> should raise ProgressStarted
             using (var basePackage = watcher.GetPackage(1, "base"))
             {
-                var started = await Task.WhenAny(progressStartedTcs.Task, Task.Delay(1000));
+                var started = await Task.WhenAny(progressStartedTcs.Task, Task.Delay(1000, cancellationToken));
                 Assert.True(progressStartedTcs.Task.IsCompleted, "ProgressStarted should be raised when a package is requested.");
 
                 // Create child package -> should raise ChildStarted
                 using (var child = basePackage.GetPackage(1, "child"))
                 {
-                    var childStarted = await Task.WhenAny(childStartedTcs.Task, Task.Delay(1000));
+                    var childStarted = await Task.WhenAny(childStartedTcs.Task, Task.Delay(1000, cancellationToken));
                     Assert.True(childStartedTcs.Task.IsCompleted, "ChildStarted should be raised when a child package starts.");
                 }
-                await Task.Delay(100);
+                await Task.Delay(100, cancellationToken);
 
-                var disposed = await Task.WhenAny(childDisposedTcs.Task, Task.Delay(1000));
+                var disposed = await Task.WhenAny(childDisposedTcs.Task, Task.Delay(1000, cancellationToken));
                 Assert.True(childDisposedTcs.Task.IsCompleted, "ChildDisposed should be raised when child package is disposed.");
             }
 
-            var completed = await Task.WhenAny(progressCompletedTcs.Task, Task.Delay(1000));
+            var completed = await Task.WhenAny(progressCompletedTcs.Task, Task.Delay(1000, cancellationToken));
             Assert.True(progressCompletedTcs.Task.IsCompleted, "ProgressCompleted should be raised after child disposal.");
         }
 
@@ -114,6 +116,7 @@ namespace ProgressWatcherTest
         [Fact]
         public async Task ParallelNextStepLocal_AggregatesCorrectly()
         {
+            var cancellationToken = TestContext.Current.CancellationToken;
             var totalSteps = 10_000;
 
             using var watcher = new Watcher();
@@ -127,7 +130,7 @@ namespace ProgressWatcherTest
 
             // Flush remaining thread-local counters and allow aggregation to settle
             basePackage.FlushCounterLocal();
-            await Task.Delay(200);
+            await Task.Delay(200, cancellationToken);
 
             // Expect full completion
             Assert.InRange(watcher.ProgressAll, 0.9999, 1.0);
@@ -136,6 +139,7 @@ namespace ProgressWatcherTest
         [Fact]
         public async Task ParallelNextStep_AggregatesCorrectly()
         {
+            var cancellationToken = TestContext.Current.CancellationToken;
             var watcher = new Watcher();
             var totalSteps = 5_000;
             using var basePackage = watcher.GetPackage(totalSteps, "parallel-nextstep");
@@ -146,7 +150,7 @@ namespace ProgressWatcherTest
                 basePackage.NextStep();
             });
 
-            await Task.Delay(200);
+            await Task.Delay(200, cancellationToken);
 
             Assert.InRange(watcher.ProgressAll, 0.9999, 1.0);
         }
@@ -154,6 +158,7 @@ namespace ProgressWatcherTest
         [Fact]
         public async Task ProgressReporter_AggregatesToProgressAll()
         {
+            var cancellationToken = TestContext.Current.CancellationToken;
             var watcher = new Watcher();
             var basePackage = watcher.GetPackage(2, "Test");
 
@@ -162,14 +167,14 @@ namespace ProgressWatcherTest
 
             // Report half of a single child; allow small time for aggregation if necessary
             reporter.Report(0.5);
-            await Task.Delay(200);
+            await Task.Delay(200, cancellationToken);
 
             // For two steps total, 0.5 of the first step => 0.25 overall
             Assert.Equal(0.25, watcher.ProgressAll);
 
             // Report completion of that step; progress should increase
             reporter.Report(1.0);
-            await Task.Delay(200);
+            await Task.Delay(200, cancellationToken);
 
             // Now the first step counted fully -> 0.5 overall
             Assert.Equal(0.5, watcher.ProgressAll);

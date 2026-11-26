@@ -17,14 +17,14 @@ namespace ProgressWatcher
 
         private const int progressAllSteps = 1000;
 
-        private readonly ConcurrentQueue<int> aggregateQueue = new ConcurrentQueue<int>();
+        private readonly ConcurrentQueue<int> aggregateQueue = new();
         private readonly int batchSize;
         private readonly ThreadLocal<int> localCounter;
         private readonly double minDelta;
         private readonly int minIntervalMs;
         private readonly IParent parent;
         private readonly Progress<double> progress;
-        private readonly object syncRoot = new object();
+        private readonly object syncRoot = new();
 
         private int aggregatorLock;
         private Package child;
