@@ -79,6 +79,8 @@ namespace ProgressWatcherTest
         [Fact]
         public async Task ParallelChildCreateDispose_Resilient()
         {
+            var cancellationToken = TestContext.Current.CancellationToken;
+
             var watcher = new Watcher();
             var totalSteps = 1_000;
             using var basePackage = watcher.GetPackage(totalSteps, "parallel-children");
@@ -86,31 +88,25 @@ namespace ProgressWatcherTest
             var tasks = Enumerable.Range(0, Environment.ProcessorCount * 2)
                 .Select(_ => Task.Run(async () =>
                 {
-                    // Each worker repeatedly tries to create+dispose single-step children
                     for (var attempts = 0; attempts < totalSteps; attempts++)
                     {
+                        cancellationToken.ThrowIfCancellationRequested();
+
                         if (watcher.ProgressAll >= 1.0) break;
 
                         try
                         {
                             using var child = basePackage.GetPackage(1, "child");
-
-                            // immediate disposal increments the parent step
                         }
                         catch (InvalidOperationException)
                         {
-                            // races may cause transient InvalidOperationException when a child slot is unavailable;
-                            // retry after yielding to other tasks
                             await Task.Yield();
                         }
                     }
-                }))
+                }, cancellationToken))
                 .ToArray();
 
             await Task.WhenAll(tasks);
-
-            // Allow any pending updates to propagate
-            await Task.Delay(3000);
 
             Assert.InRange(watcher.ProgressAll, 0.999, 1.0);
         }
