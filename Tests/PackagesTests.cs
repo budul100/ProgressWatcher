@@ -199,39 +199,39 @@ namespace ProgressWatcherTest
 
             var childProgress1 = basePackage.GetProgress();
 
-            await Task.Delay(1000);
+            await Task.Delay(1000, TestContext.Current.CancellationToken);
 
             childProgress1.Report(0.5);
 
-            await Task.Delay(1000);
+            await Task.Delay(1000, TestContext.Current.CancellationToken);
 
             Assert.Equal(0.25, watcher.ProgressAll);
 
             childProgress1.Report(0.6);
 
-            await Task.Delay(1000);
+            await Task.Delay(1000, TestContext.Current.CancellationToken);
 
             Assert.Equal(0.3, watcher.ProgressAll);
 
             var childProgress2 = basePackage.GetProgress();
 
-            await Task.Delay(1000);
+            await Task.Delay(1000, TestContext.Current.CancellationToken);
 
             childProgress2.Report(0.5);
 
-            await Task.Delay(1000);
+            await Task.Delay(1000, TestContext.Current.CancellationToken);
 
             Assert.Equal(0.75, watcher.ProgressAll);
 
             childProgress2.Report(0.6);
 
-            await Task.Delay(1000);
+            await Task.Delay(1000, TestContext.Current.CancellationToken);
 
             Assert.Equal(0.8, watcher.ProgressAll);
 
             childProgress2.Report(1.5);
 
-            await Task.Delay(1000);
+            await Task.Delay(1000, TestContext.Current.CancellationToken);
 
             Assert.Equal(1, watcher.ProgressAll);
         }
