@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="Service/ProgressWatcher.csproj" />
+  <Project Path="Tests/ProgressWatcherTest.csproj" />
+</Solution>
