@@ -16,7 +16,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
-	  <ProjectReference Include="..\Service\ProgressWatcher.csproj" />
+	  <ProjectReference Include="..\ProgressWatcher\ProgressWatcher.csproj" />
 	</ItemGroup>
 
 </Project>

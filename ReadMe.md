@@ -100,5 +100,5 @@ Weights:
 
 ## API summary
 
-- `Watcher` — top-level aggregator; use `GetPackage(...)` to start work and bind to `ProgressAll`, `ProgressTip`, `Status`.
-- `IPackage` — use `NextStep()`, `NextStepLocal()`, `GetPackage(...)`, `GetProgress(...)`, `FlushCounterLocal()`, `Complete()`, `Dispose()`.
+- `Watcher` â€” top-level aggregator; use `GetPackage(...)` to start work and bind to `ProgressAll`, `ProgressTip`, `Status`.
+- `IPackage` â€” use `NextStep()`, `NextStepLocal()`, `GetPackage(...)`, `GetProgress(...)`, `FlushCounterLocal()`, `Complete()`, `Dispose()`.
